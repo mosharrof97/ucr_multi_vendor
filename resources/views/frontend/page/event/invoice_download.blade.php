@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - velociti</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            color: black;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            padding: 30px 0;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            background: white;
+            padding: 50px;
+        }
+
+        h2,
+        h4 {
+            margin-bottom: 10px;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .col-md-6 {
+                flex: 0 0 auto;
+                width: 50%;
+            }
+
+            .d-flex {
+                display: flex;
+                justify-content: space-between;
+            }
+        }
+
+        .address {
+            margin-bottom: 20px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .table th,
+        .table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+
+        .table th {
+            text-align: left;
+            background-color: #f0f0f0;
+        }
+
+        .text-end {
+            text-align: right;
+        }
+
+        .btn-download {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: green;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            float: right;
+        }
+
+        img.logo {
+            max-width: 140px;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="download">
+        <div class="flex-between">
+            <h2>Invoice</h2>
+            <img src="{{ getAdminLogo() }}" alt="Logo" class="logo">
+        </div>
+
+        <div class="">
+            <table style="width: 100%;">
+                <tr>
+                    <td style="width: 48%; vertical-align: top;">
+                        <h4>From</h4>
+                        <p><strong>{{ getAdmin()->name }}</strong><br>
+                            <strong>Phone:</strong> {{ getAdmin()->phone }}<br>
+                            <strong>Email:</strong> {{ getAdmin()->email }}
+                        </p>
+                    </td>
+                    <td style="width: 48%; vertical-align: top; float: right; text-align: left;">
+                        <h4>Bill To</h4>
+                        <p><strong>{{ $order->firstName . ' ' . $order->lastName }}</strong><br>
+                            Address: {{ $order->address }}<br>
+                            Phone: {{ $order->phone }}<br>
+                            Email: {{ $order->email }}</p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+
+        <div class="address">
+            <h4>Invoice Details</h4>
+            <p><strong>Invoice #:</strong> {{ $order->invoice }}<br>
+                <strong>Payment Method:</strong> {{ $order->payment_method }}<br>
+                <strong>Account:</strong> {{ $order->account_number }}<br>
+                <strong>Date:</strong> {{ $order->created_at->format('d-M-Y') }}
+            </p>
+
+            @if($order->payment_status == 2)
+                <strong style="display: inline-block; font-size:14px; color:#df0606; margin-top:10px; padding:5px; border:4px solid #df0606;">Approved</strong>
+            @else
+                <strong
+                    style="display: inline-block; font-size:14px; color:#01a52c; margin-top:10px; padding:5px; border:2px solid #01a52c;">Waiting for approval</strong>
+                <P style="font-size:11px; color:#01a52c; margin-top:4px;">After checking the payment, a confirmation email
+                will be sent again.</P>
+            @endif
+
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>SL</th>
+                    <th>Ticket</th>
+                    <th class="text-end">Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>{{ $order->event->name }}</td>
+                    <td class="text-end">{{ $order->event->price }}</td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="text-end">Subtotal</td>
+                    <td class="text-end">{{ $order->event->price }}</td>
+                </tr>
+                <tr>
+                    @php
+                        $discount = 0.0;
+
+                        if ($order->coupon_id !== null && $order->coupon) {
+                            $discount =
+                                $order->coupon->discount_type == 1
+                                    ? ($order->event->price * $order->coupon->discount) / 100
+                                    : $order->coupon->discount;
+                        }
+                    @endphp
+                    <td colspan="2" class="text-end">Discount</td>
+                    <td class="text-end">{{ $discount }}</td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="text-end"><strong>Total</strong></td>
+                    <td class="text-end"><strong>{{ $order->event->price - $discount }}.00</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+
+</html>

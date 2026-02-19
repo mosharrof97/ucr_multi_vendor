@@ -1,0 +1,24 @@
+
+.toast {
+    visibility: hidden;
+    min-width: 250px;
+    /* margin-left: -125px; */
+    background-color: #333;
+    color: white;
+    text-align: center;
+    border-radius: 2px;
+    padding: 16px;
+    position: fixed;
+    right: 0%;
+    top: 5%;
+    bottom: 76%;
+    z-index: 1;
+    font-size: 17px;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.toast.show {
+    visibility: visible;
+    opacity: 1;
+}
